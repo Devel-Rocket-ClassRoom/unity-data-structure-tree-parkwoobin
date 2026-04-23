@@ -1,11 +1,11 @@
 using System;
 using UnityEngine;
 
-public class AVLTree<TKey, TValue> : BinarySerachTree<TKey, TValue> where TKey : IComparable<TKey>
+public class AVLTree<TKey, TValue> : BinarySearchTree<TKey, TValue> where TKey : IComparable<TKey>
 {
     public AVLTree() : base()
     {
-        
+
     }
 
     protected override TreeNode<TKey, TValue> Add(TreeNode<TKey, TValue> node, TKey key, TValue value)
@@ -22,13 +22,13 @@ public class AVLTree<TKey, TValue> : BinarySerachTree<TKey, TValue> where TKey :
 
     protected override TreeNode<TKey, TValue> Remove(TreeNode<TKey, TValue> node, TKey key)
     {
-        node = Remove(node, key);
+        node = base.Remove(node, key);
         if (node == null)
             return node;
 
         return Balance(node);
     }
-    
+
     protected int BalanceFactor(TreeNode<TKey, TValue> node)
     {
         return node == null ? 0 : Height(node.Left) - Height(node.Right);
@@ -72,7 +72,7 @@ public class AVLTree<TKey, TValue> : BinarySerachTree<TKey, TValue> where TKey :
             }
             // LL
             return RotateRight(node);
-        } 
+        }
         else if (bf < -1)
         {
             // RL
@@ -96,7 +96,7 @@ public class AVLTree<TKey, TValue> : BinarySerachTree<TKey, TValue> where TKey :
         if (node == null)
             return true;
 
-        int bf = BalanceFactor(node);    
+        int bf = BalanceFactor(node);
         if (Mathf.Abs(bf) > 1)
             return false;
 
