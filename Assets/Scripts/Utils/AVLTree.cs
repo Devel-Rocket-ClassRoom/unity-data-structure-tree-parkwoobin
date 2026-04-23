@@ -22,7 +22,7 @@ public class AVLTree<TKey, TValue> : BinarySearchTree<TKey, TValue> where TKey :
 
     protected override TreeNode<TKey, TValue> Remove(TreeNode<TKey, TValue> node, TKey key)
     {
-        node = base.Remove(node, key);
+        node = Remove(node, key);
         if (node == null)
             return node;
 

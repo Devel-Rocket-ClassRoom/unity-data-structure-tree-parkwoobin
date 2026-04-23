@@ -1,15 +1,14 @@
-using UnityEngine;
-using System.Collections.Generic;
 using System;
 using System.Collections;
-using UnityEngine.InputSystem;
+using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
-public class BinarySearchTree<TKey, TValue> : IDictionary<TKey, TValue>
-where TKey : IComparable<TKey>
+public class BinarySearchTree<TKey, TValue> : IDictionary<TKey, TValue> where TKey : IComparable<TKey>
 {
-    //임시로 public
-    public TreeNode<TKey, TValue> root;
+    protected TreeNode<TKey, TValue> root;
+
+    public TreeNode<TKey, TValue> Root => root;
 
     public BinarySearchTree()
     {
@@ -26,10 +25,9 @@ where TKey : IComparable<TKey>
             }
             else
             {
-                throw new KeyNotFoundException($"키 {key}없음!");
+                throw new KeyNotFoundException($"키 {key} 가 없습니다.");
             }
         }
-
         set => root = AddOrUpdate(root, key, value);
     }
 
@@ -41,23 +39,15 @@ where TKey : IComparable<TKey>
 
     protected virtual int CountNodes(TreeNode<TKey, TValue> node)
     {
-        if (node == null) return 0;
-
+        if (node == null)
+            return 0;
         return 1 + CountNodes(node.Left) + CountNodes(node.Right);
     }
 
     public bool IsReadOnly => false;
 
-    public void Add(TKey key, TValue value)
-    {
-        root = Add(root, key, value);
-    }
-
-    public void Add(KeyValuePair<TKey, TValue> item)
-    {
-        Add(item.Key, item.Value);
-    }
-
+    public void Add(TKey key, TValue value) => root = Add(root, key, value);
+    public void Add(KeyValuePair<TKey, TValue> item) => Add(item.Key, item.Value);
     protected virtual TreeNode<TKey, TValue> Add(TreeNode<TKey, TValue> node, TKey key, TValue value)
     {
         if (node == null)
@@ -76,10 +66,11 @@ where TKey : IComparable<TKey>
         }
         else
         {
-            throw new ArgumentException($"키 {node.Key}가 존재합니다.");
+            throw new ArgumentException($"키 {node.Key} 가 존재합니다.");
         }
 
         UpdateHeight(node);
+
         return node;
     }
 
@@ -105,6 +96,7 @@ where TKey : IComparable<TKey>
         }
 
         UpdateHeight(node);
+
         return node;
     }
 
@@ -136,11 +128,7 @@ where TKey : IComparable<TKey>
         return InOrderTraversal().GetEnumerator();
     }
 
-    public virtual IEnumerable<KeyValuePair<TKey, TValue>> InOrderTraversal()
-    {
-        return InOrderTraversal(root);
-    }
-
+    public virtual IEnumerable<KeyValuePair<TKey, TValue>> InOrderTraversal() => InOrderTraversal(root);
     protected virtual IEnumerable<KeyValuePair<TKey, TValue>> InOrderTraversal(TreeNode<TKey, TValue> node)
     {
         if (node != null)
@@ -149,9 +137,7 @@ where TKey : IComparable<TKey>
             {
                 yield return kvp;
             }
-
             yield return new KeyValuePair<TKey, TValue>(node.Key, node.Value);
-
             foreach (var kvp in InOrderTraversal(node.Right))
             {
                 yield return kvp;
@@ -159,69 +145,56 @@ where TKey : IComparable<TKey>
         }
     }
 
-    public virtual IEnumerable<KeyValuePair<TKey, TValue>> PreOrderTraversal()
-    {
-        return PreOrderTraversal(root);
-    }
-
+    public virtual IEnumerable<KeyValuePair<TKey, TValue>> PreOrderTraversal() => PreOrderTraversal(root);
     protected virtual IEnumerable<KeyValuePair<TKey, TValue>> PreOrderTraversal(TreeNode<TKey, TValue> node)
     {
-        yield return new KeyValuePair<TKey, TValue>(node.Key, node.Value);
-
-        foreach (var kvp in PreOrderTraversal(node.Left))
+        if (node != null)
         {
-            yield return kvp;
-        }
-
-        foreach (var kvp in PreOrderTraversal(node.Right))
-        {
-            yield return kvp;
+            yield return new KeyValuePair<TKey, TValue>(node.Key, node.Value);
+            foreach (var kvp in PreOrderTraversal(node.Left))
+            {
+                yield return kvp;
+            }
+            foreach (var kvp in PreOrderTraversal(node.Right))
+            {
+                yield return kvp;
+            }
         }
     }
 
-    public virtual IEnumerable<KeyValuePair<TKey, TValue>> PostOrderTraversal()
-    {
-        return PostOrderTraversal(root);
-    }
-
+    public virtual IEnumerable<KeyValuePair<TKey, TValue>> PostOrderTraversal() => PostOrderTraversal(root);
     protected virtual IEnumerable<KeyValuePair<TKey, TValue>> PostOrderTraversal(TreeNode<TKey, TValue> node)
     {
-        foreach (var kvp in PostOrderTraversal(node.Left))
+        if (node != null)
         {
-            yield return kvp;
+            foreach (var kvp in PostOrderTraversal(node.Left))
+            {
+                yield return kvp;
+            }
+            foreach (var kvp in PostOrderTraversal(node.Right))
+            {
+                yield return kvp;
+            }
+            yield return new KeyValuePair<TKey, TValue>(node.Key, node.Value);
         }
-
-        foreach (var kvp in PostOrderTraversal(node.Right))
-        {
-            yield return kvp;
-        }
-
-        yield return new KeyValuePair<TKey, TValue>(node.Key, node.Value);
     }
 
-    public virtual IEnumerable<KeyValuePair<TKey, TValue>> LevelOrderTraversal()
-    {
-        return LevelOrderTraversal(root);
-    }
-
+    public virtual IEnumerable<KeyValuePair<TKey, TValue>> LevelOrderTraversal() => LevelOrderTraversal(root);
     protected virtual IEnumerable<KeyValuePair<TKey, TValue>> LevelOrderTraversal(TreeNode<TKey, TValue> node)
     {
-        if (node == null) yield break;
-
-        var nodes = new Queue<TreeNode<TKey, TValue>>();
-
-        nodes.Enqueue(node);
-
-        while (nodes.Count != 0)
+        if (node == null)
         {
-            var temp = nodes.Dequeue();
-            yield return new KeyValuePair<TKey, TValue>(temp.Key, temp.Value);
+            yield break;
+        }
 
-            if (temp.Left != null)
-                nodes.Enqueue(temp.Left);
-
-            if (temp.Right != null)
-                nodes.Enqueue(temp.Right);
+        Queue<TreeNode<TKey, TValue>> queue = new();
+        queue.Enqueue(node);
+        while (queue.Count > 0)
+        {
+            node = queue.Dequeue();
+            yield return new KeyValuePair<TKey, TValue>(node.Key, node.Value);
+            if (node.Left != null) queue.Enqueue(node.Left);
+            if (node.Right != null) queue.Enqueue(node.Right);
         }
     }
 
@@ -264,7 +237,6 @@ where TKey : IComparable<TKey>
                 return node.Left;
             }
 
-            // 둘다 null이 아닐때만 실행된다
             TreeNode<TKey, TValue> minNode = FindMin(node.Right);
 
             node.Key = minNode.Key;
@@ -274,6 +246,7 @@ where TKey : IComparable<TKey>
         }
 
         UpdateHeight(node);
+
         return node;
     }
 
@@ -283,15 +256,11 @@ where TKey : IComparable<TKey>
         {
             node = node.Left;
         }
-
         return node;
     }
 
-    public bool TryGetValue(TKey key, out TValue value)
-    {
-        return TryGetValue(root, key, out value);
-    }
 
+    public bool TryGetValue(TKey key, out TValue value) => TryGetValue(root, key, out value);
     protected bool TryGetValue(TreeNode<TKey, TValue> node, TKey key, out TValue value)
     {
         if (node == null)
